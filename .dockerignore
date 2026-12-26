@@ -1,0 +1,8 @@
+.git
+.github
+cli
+sql
+tests
+docs
+*.md
+install.sh
