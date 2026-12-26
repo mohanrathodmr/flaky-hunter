@@ -1,0 +1,9 @@
+{
+  "name": "FlakyHunter — CI Flakiness Detective",
+  "short_name": "FlakyHunter",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#c9a876",
+  "theme_color": "#c9a876",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlakyHunter — CI Flakiness Detective</title>
+<meta name="description" content="Pin your CI run history to the evidence board. FlakyHunter scores every test for flakiness, builds a quarantine list, and counts the rerun minutes flaky tests burn. Runs entirely in your browser.">
+<link rel="canonical" href="https://flaky-hunter-scorpion21.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FlakyHunter — CI Flakiness Detective">
+<meta property="og:description" content="Which of your tests are lying? Evidence-board flakiness scoring, quarantine export and rerun cost — no upload, no tracking.">
+<meta property="og:url" content="https://flaky-hunter-scorpion21.vercel.app/">
+<meta property="og:image" content="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=1600&auto=format&fit=crop">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FlakyHunter — CI Flakiness Detective">
+<meta name="twitter:description" content="Score flaky tests from CI history, export a quarantine list, count wasted rerun minutes.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#060504">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="assets/css/styles.css">
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-pending');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the evidence board</a>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#top"><span class="brand-pin" aria-hidden="true"></span>FLAKY<em>HUNTER</em></a>
+  <div class="nav-links">
+    <a href="#intake">Intake</a><a href="#board">Suspect Board</a><a href="#method">Method</a>
+    <a href="#quarantine">Quarantine</a><a href="#cost">Rerun Cost</a>
+  </div>
+  <a class="nav-cta" href="https://github.com/mohanrathodmr/flaky-hunter" target="_blank" rel="noopener">GitHub ↗</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-lamp" aria-hidden="true"></div>
+  <div class="hero-spotlight" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">Case File Nº FH-001 · Verdict: <span class="verdict-word" id="verdict-rotator" aria-hidden="true">FLAKY</span><span class="sr-only">flaky, on watch, quarantined, case closed</span></p>
+      <h1 data-split><span class="word"><span class="word-inner">Some</span></span> <span class="word"><span class="word-inner">tests</span></span><br><span class="word"><span class="word-inner">are</span></span> <span class="word"><span class="word-inner serif-i">lying.</span></span></h1>
+      <p class="lede reveal">Pin your CI history to the evidence board. Follow the red string.
+      FlakyHunter scores every test for flakiness, builds the quarantine list,
+      and counts the rerun minutes the liars burn — without your data ever leaving this tab.</p>
+      <div class="hero-ctas reveal">
+        <button id="hero-sample" class="btn btn-amber btn-shine magnetic" type="button">Open the sample case →</button>
+        <a class="btn btn-ghost-l magnetic" href="#intake">Pin your own evidence</a>
+      </div>
+      <p class="hero-meta reveal">No upload · No tracking · No account · MIT open source</p>
+    </div>
+
+    <div class="hero-board reveal" aria-hidden="true">
+      <div class="hb-head"><span>THE SUSPECT BOARD</span><span class="hb-sample">SAMPLE CASE</span></div>
+      <svg class="hb-string" viewBox="0 0 520 340" preserveAspectRatio="none">
+        <path d="M70 60 L260 130 L450 55 L260 130 L120 275 L400 280 L260 130" fill="none"/>
+      </svg>
+      <div class="hb-card hb-c1"><span class="pin"></span><span class="hb-name">checkout/pay.spec</span>
+        <span class="hb-stamp st-red">FLAKY</span><span class="hb-note">pass → fail → pass → fail</span></div>
+      <div class="hb-card hb-c2"><span class="pin"></span><span class="hb-name">auth/session.spec</span>
+        <span class="hb-stamp st-amber">WATCH</span><span class="hb-note">flips when the moon is full</span></div>
+      <div class="hb-card hb-c3"><span class="pin"></span><span class="hb-name">cart/totals.spec</span>
+        <span class="hb-stamp st-green">STABLE</span><span class="hb-note">same verdict, every run</span></div>
+      <div class="hb-card hb-c4"><span class="pin"></span><span class="hb-name">search/index.spec</span>
+        <span class="hb-stamp st-red">FLAKY</span><span class="hb-note">the string never lies</span></div>
+      <div class="hb-foot">FLIP RATE × BALANCE × CONFIDENCE = SCORE / 100</div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#showcase" aria-label="Scroll down">Scroll<span aria-hidden="true"></span></a>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span>FLAKY</span><i>✦</i><span>ON WATCH</span><i>✦</i><span>QUARANTINE</span><i>✦</i><span>RERUN COST</span><i>✦</i><span>RED STRING</span><i>✦</i><span>CASE CLOSED</span><i>✦</i>
+  <span>FLAKY</span><i>✦</i><span>ON WATCH</span><i>✦</i><span>QUARANTINE</span><i>✦</i><span>RERUN COST</span><i>✦</i><span>RED STRING</span><i>✦</i><span>CASE CLOSED</span><i>✦</i>
+</div></div>
+
+<section class="showcase" id="showcase" aria-label="What FlakyHunter does">
+  <div class="wrap">
+    <p class="eyebrow reveal">The investigation, in three moves</p>
+    <h2 class="mega reveal">Evidence in.<br><span class="serif-i">Verdict</span> out.</h2>
+    <div class="moves">
+      <a class="move reveal" href="#board"><span class="move-no">01</span>
+        <span class="move-body"><strong>The Suspect Board</strong>
+        <span>Every test ranked by a flakiness score built from verdict flips — shrunk for small samples, so three lucky flips convict nobody.</span></span>
+        <span class="move-arrow">→</span></a>
+      <a class="move reveal" href="#quarantine"><span class="move-no">02</span>
+        <span class="move-body"><strong>Quarantine, exported</strong>
+        <span>Drag the threshold string. The list writes itself — plain text, JSON or Markdown, ready to paste into your CI config.</span></span>
+        <span class="move-arrow">→</span></a>
+      <a class="move reveal" href="#cost"><span class="move-no">03</span>
+        <span class="move-body"><strong>The damage, counted</strong>
+        <span>Rerun minutes and developer hours wasted, with your assumptions shown in the open. Scale it to a month before the meeting.</span></span>
+        <span class="move-arrow">→</span></a>
+    </div>
+
+    <div class="bento" aria-label="Inside the case file">
+      <article class="bento-cell bento-wide spotlight-card border-beam reveal">
+        <p class="bento-k">Anatomy of a score</p>
+        <h3>Three clues. One number.</h3>
+        <div class="score-bars" aria-hidden="true">
+          <div class="sbar"><span>Flip rate</span><span class="sbar-track"><span class="sbar-fill" data-bar="86"></span></span><b>how often it changes its story</b></div>
+          <div class="sbar"><span>Balance</span><span class="sbar-track"><span class="sbar-fill" data-bar="64"></span></span><b>closest to a coin flip, guiltiest</b></div>
+          <div class="sbar"><span>Confidence</span><span class="sbar-track"><span class="sbar-fill" data-bar="78"></span></span><b>small samples accuse nobody</b></div>
+        </div>
+        <p class="bento-p">Score ≥ 25 stamps a test <strong>FLAKY</strong>. Under 5 runs, the board stays silent. The full formula is published in the method section — no black box.</p>
+      </article>
+      <article class="bento-cell bento-peep spotlight-card reveal">
+        <img src="assets/img/open-peeps-detective.svg" alt="Hand-drawn detective character in an amber coat, looking suspicious" width="704" height="704" loading="lazy">
+        <p class="bento-k">The detective stays local</p>
+        <h3>0 bytes uploaded</h3>
+        <p class="bento-p">Your CI history never leaves this tab. No account, no analytics, no server to trust.</p>
+      </article>
+      <article class="bento-cell spotlight-card reveal">
+        <p class="bento-k">Quarantine export</p>
+        <h3>Drag the string.<br>The list writes itself.</h3>
+        <p class="export-chips" aria-hidden="true"><span>.txt</span><span>.json</span><span>.md</span></p>
+        <p class="bento-p">Paste it straight into CI config and merges stop waiting on liars.</p>
+      </article>
+      <article class="bento-cell spotlight-card reveal">
+        <p class="bento-k">Rerun cost</p>
+        <h3>Every flake<br>sends a bill.</h3>
+        <p class="bento-p">CI minutes, developer hours and loaded cost — with your assumptions shown in the open, never hidden.</p>
+      </article>
+    </div>
+    <div class="honest reveal" aria-label="Honest numbers">
+      <div><span class="hn" data-count="25">25</span><span class="hk">Score that stamps a test FLAKY</span></div>
+      <div><span class="hn" data-count="5">5</span><span class="hk">Minimum runs before any accusation</span></div>
+      <div><span class="hn" data-count="0">0</span><span class="hk">Bytes uploaded. Ever. It runs locally</span></div>
+      <div><span class="hn" data-count="100">100</span><span class="hk">Point scale, formula published below</span></div>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+  <!-- 1 INTAKE -->
+  <section id="intake" class="sheet" aria-labelledby="intake-h">
+    <div class="sheet-head reveal">
+      <span class="no">01</span>
+      <h2 id="intake-h">Evidence <span class="serif-i">intake</span></h2>
+      <p>Paste CI run history as <strong>JSON</strong> or <strong>CSV</strong>, or drop a
+      <code>.json</code> / <code>.csv</code> file. Each row needs a test name and a
+      pass/fail status; date, run id, duration (seconds), branch and commit are used when present.
+      Nothing leaves this browser.</p>
+    </div>
+    <div class="intake-grid reveal">
+      <div>
+        <label for="paste">Paste run history</label>
+        <textarea id="paste" rows="9" spellcheck="false"
+          placeholder='test,status,date,duration,run_id&#10;checkout/pay.spec,pass,2026-12-01,42,ci-4101&#10;checkout/pay.spec,fail,2026-12-02,47,ci-4102'></textarea>
+        <div class="row">
+          <button id="import-btn" class="btn btn-amber magnetic" type="button">Pin evidence to board</button>
+          <label class="btn btn-outline file-btn">Upload .json / .csv
+            <input id="file" type="file" accept=".json,.csv,.txt" hidden>
+          </label>
+          <button id="sample-btn" class="btn btn-outline" type="button">Load sample evidence</button>
+          <button id="clear-btn" class="btn btn-quiet" type="button">Clear board</button>
+        </div>
+        <p id="intake-msg" class="msg" role="status" aria-live="polite"></p>
+      </div>
+      <aside class="note" aria-label="Accepted formats">
+        <h3>What the lab accepts</h3>
+        <ul class="mono-list">
+          <li>JSON array, or { "runs": [...] }</li>
+          <li>CSV with a header row</li>
+          <li>status: pass / passed / success · fail / failed / error / timeout</li>
+          <li>skipped rows are dropped, never guessed</li>
+          <li>sample data is generated locally and labelled SAMPLE</li>
+        </ul>
+      </aside>
+    </div>
+    <div id="summary-strip" class="summary-strip" aria-live="polite"></div>
+  </section>
+
+  <!-- 2 BOARD -->
+  <section id="board" class="board-wrap" aria-labelledby="board-h">
+    <div class="sheet-head reveal">
+      <span class="no">02</span>
+      <h2 id="board-h">The suspect <span class="serif-i">board</span></h2>
+      <p>Every test, ranked by flakiness score. Click a pin to open its case file.</p>
+    </div>
+    <div class="board-controls reveal">
+      <label>Search <input id="search" type="search" placeholder="test name…"></label>
+      <label>Show
+        <select id="filter">
+          <option value="all">All suspects</option>
+          <option value="FLAKY">Flaky only</option>
+          <option value="WATCH">On watch</option>
+          <option value="STABLE">Stable</option>
+          <option value="FAILING">Always failing</option>
+          <option value="INSUFFICIENT">Insufficient data</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="sort">
+          <option value="score">Flakiness score</option>
+          <option value="flip">Flip rate</option>
+          <option value="fails">Most failures</option>
+          <option value="name">Name A–Z</option>
+          <option value="recent">Most recent failure</option>
+        </select>
+      </label>
+    </div>
+    <div class="board-frame">
+      <div id="board-grid" class="board-grid"></div>
+      <p id="board-empty" class="empty-note">The board is bare. Import evidence above, or load the sample case.</p>
+    </div>
+  </section>
+
+  <!-- 3 CASE FILE -->
+  <section id="casefile" class="sheet" aria-labelledby="case-h">
+    <div class="sheet-head reveal">
+      <span class="no">03</span>
+      <h2 id="case-h">Case <span class="serif-i">file</span></h2>
+    </div>
+    <div id="case-body"><p class="muted">No suspect selected. Click a pin on the board.</p></div>
+  </section>
+
+  <!-- 4 METHOD -->
+  <section id="method" class="sheet" aria-labelledby="method-h">
+    <div class="sheet-head reveal">
+      <span class="no">04</span>
+      <h2 id="method-h">The flakiness <span class="serif-i">method</span></h2>
+    </div>
+    <div class="method-grid reveal">
+      <div>
+        <p>A test is flaky when the <em>same code</em> gets different verdicts.
+        FlakyHunter measures that directly — how often the verdict flips between
+        consecutive runs — then shrinks the score when the sample is small, so
+        three lucky flips cannot convict anyone.</p>
+        <pre class="formula" aria-label="Scoring formula">flipRate   = status changes / (runs − 1)
+balance    = 1 − |passRate − 0.5| × 2
+raw        = flipRate × (0.65 + 0.35 × balance)
+confidence = runs / (runs + 10)
+score      = round(raw × confidence × 100)</pre>
+        <ul class="method-list">
+          <li><strong>Under 5 runs:</strong> stamped INSUFFICIENT, never flaky.</li>
+          <li><strong>Score ≥ 25:</strong> FLAKY. <strong>10–24:</strong> WATCH. <strong>Under 10:</strong> STABLE.</li>
+          <li><strong>Always failing</strong> is stamped FAILING — a real bug or broken test, not a flake. Quarantining it would hide the body.</li>
+          <li>Balance rewards the 50/50 coin-flip pattern; a test failing 5% of runs flips rarely and scores low, as it should.</li>
+        </ul>
+        <p class="muted">Full derivation, worked examples and limitations:
+        <code>docs/METHOD.md</code> in the repository.</p>
+      </div>
+      <aside class="note">
+        <h3>Try the arithmetic</h3>
+        <label>Runs <input id="m-runs" type="number" min="1" max="500" value="40"></label>
+        <label>Flips <input id="m-flips" type="number" min="0" max="499" value="18"></label>
+        <label>Pass rate % <input id="m-pass" type="number" min="0" max="100" value="58"></label>
+        <p id="m-out" class="mono-out" aria-live="polite"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 5 QUARANTINE -->
+  <section id="quarantine" class="sheet" aria-labelledby="q-h">
+    <div class="sheet-head reveal">
+      <span class="no">05</span>
+      <h2 id="q-h">Quarantine <span class="serif-i">list</span></h2>
+      <p>Move the threshold string. Every suspect at or above it goes on the list —
+      export it into your CI config so flaky tests stop blocking merges while they are fixed.</p>
+    </div>
+    <label class="slider-label">Quarantine threshold: score ≥ <strong id="q-threshold-val">25</strong>
+      <input id="q-threshold" type="range" min="5" max="80" step="1" value="25">
+    </label>
+    <div class="row" role="group" aria-label="Export format">
+      <button class="btn btn-outline q-fmt" data-fmt="text" type="button" aria-pressed="true">Plain list</button>
+      <button class="btn btn-outline q-fmt" data-fmt="json" type="button" aria-pressed="false">JSON</button>
+      <button class="btn btn-outline q-fmt" data-fmt="md" type="button" aria-pressed="false">Markdown</button>
+      <button id="q-copy" class="btn btn-amber magnetic" type="button">Copy list</button>
+      <button id="q-download" class="btn btn-quiet" type="button">Download</button>
+    </div>
+    <pre id="q-out" class="output" tabindex="0"></pre>
+    <p id="q-msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 6 COST -->
+  <section id="cost" class="sheet" aria-labelledby="cost-h">
+    <div class="sheet-head reveal">
+      <span class="no">06</span>
+      <h2 id="cost-h">Rerun <span class="serif-i">cost</span></h2>
+      <p>Every flaky failure buys a rerun and a developer standing around.
+      The assumptions are yours to set — the arithmetic is shown, not hidden.</p>
+    </div>
+    <div class="cost-controls reveal">
+      <label>Reruns per flaky failure <input id="c-reruns" type="number" min="0" max="10" step="0.5" value="1"></label>
+      <label>Developer wait multiplier <input id="c-wait" type="number" min="0" max="5" step="0.1" value="1.5"></label>
+      <label>Loaded cost per dev-hour (₹, 0 = hide) <input id="c-rate" type="number" min="0" max="100000" step="50" value="0"></label>
+    </div>
+    <div id="cost-out"></div>
+  </section>
+
+  <!-- 7 TREND -->
+  <section id="trend" class="sheet" aria-labelledby="trend-h">
+    <div class="sheet-head reveal">
+      <span class="no">07</span>
+      <h2 id="trend-h">Trend report <span class="serif-i">&amp; archive</span></h2>
+    </div>
+    <div id="trend-out"><p class="muted">Import evidence to see the failure-rate trend.</p></div>
+    <div class="row">
+      <button id="report-md" class="btn btn-amber magnetic" type="button">Export report (.md)</button>
+      <button id="report-json" class="btn btn-outline" type="button">Export report (.json)</button>
+      <button id="snapshot-btn" class="btn btn-outline" type="button">Archive snapshot</button>
+    </div>
+    <h3 class="sub-h">Archived snapshots</h3>
+    <label>Search archive <input id="snap-search" type="search" placeholder="date, test, stamp…"></label>
+    <div id="snap-list" class="snap-list"></div>
+  </section>
+</main>
+
+<footer class="adoption">
+  <div class="wrap">
+    <p class="eyebrow reveal">Case closed, for now</p>
+    <h2 class="mega reveal">Caught a <span class="serif-i">liar</span><br>in your CI?</h2>
+    <p class="adoption-line reveal">FlakyHunter is free and open source. If it caught one, leave a mark:</p>
+    <div class="row adoption-row reveal">
+      <a class="btn btn-amber magnetic" href="https://github.com/mohanrathodmr/flaky-hunter" target="_blank" rel="noopener">Star on GitHub</a>
+      <a class="btn btn-outline" href="https://github.com/mohanrathodmr/flaky-hunter/issues" target="_blank" rel="noopener">Feedback / issues</a>
+      <a class="btn btn-outline" id="share-x" href="#" target="_blank" rel="noopener">Share on X</a>
+      <a class="btn btn-outline" id="share-li" href="#" target="_blank" rel="noopener">Share on LinkedIn</a>
+      <a class="btn btn-outline" id="share-wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button class="btn btn-quiet" id="copy-link" type="button">Copy link</button>
+    </div>
+    <p class="privacy">No analytics, no tracking — your data stays in your browser.</p>
+    <p class="credit">Maintained by Mohan Rathod · MIT licence</p>
+    <p class="attribution">Detective illustration: <a href="https://www.openpeeps.com/" target="_blank" rel="noopener">Open Peeps</a> by Pablo Stanley, CC0 1.0 (via DiceBear, recoloured to amber). Motion: <a href="https://animejs.com/" target="_blank" rel="noopener">Anime.js</a>. Spotlight, bento and border-beam patterns are original code inspired by Aceternity UI, Magic UI and React Bits — see DESIGN.md.</p>
+  </div>
+  <div class="footer-giant" aria-hidden="true">FLAKYHUNTER</div>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+<script>/* If the motion layer never loads, never leave content hidden. */
+window.__fhMotionTimer=setTimeout(function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});document.documentElement.classList.remove('motion-pending')},3000);</script>
+<script defer src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script defer src="assets/js/motion.js"></script>
+</body>
+</html>
